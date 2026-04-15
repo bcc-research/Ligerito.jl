@@ -9,7 +9,7 @@ function prover(config::ProverConfig{T, U}, poly::Vector{T}) where {T <: BinaryE
     fs = FS(1234)
 
     # for now just hc this too 
-    S = 148
+    S = 250
 
     proof = LigeritoProof{T, U}()
 
@@ -35,11 +35,12 @@ function prover(config::ProverConfig{T, U}, poly::Vector{T}) where {T <: BinaryE
     # TODO! add this to the prover config: 
     sks_vks = eval_sk_at_vks(2^f.n, T)
 
+    start_time = time()
     opened_rows = [vec(wtns_0.mat[q, :]) for q in queries]
-    mtree_proof = MerkleTree.prove(wtns_0.tree, queries)
+    @time mtree_proof = MerkleTree.prove(wtns_0.tree, queries)
     proof.initial_ligero_proof = RecursiveLigeroProof(opened_rows, mtree_proof)
 
-    basis_poly, enforced_sum = induce_sumcheck_poly_parallel(f.n, sks_vks, opened_rows, partial_evals_0, queries, alpha) 
+    @time basis_poly, enforced_sum = induce_sumcheck_poly_parallel(f.n, sks_vks, opened_rows, partial_evals_0, queries, alpha) 
     sumcheck_prover, s1 = SumcheckProverInstance(f, MultiLinearPoly(basis_poly), enforced_sum)   
     absorb!(fs, s1) 
 
@@ -65,6 +66,8 @@ function prover(config::ProverConfig{T, U}, poly::Vector{T}) where {T <: BinaryE
             p_final = FinalLigeroProof(sumcheck_prover.f.evals, opened_rows, mtree_proof)
             proof.final_ligero_proof = p_final
             proof.sumcheck_transcript = SumcheckTranscript(sumcheck_prover.transcript)
+            prover_time = time() - start_time
+            println("Prover execution time: $prover_time seconds")
             return finalize(proof)
         end 
 

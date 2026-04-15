@@ -56,7 +56,7 @@ function encode_cols!(poly_mat, rs; parallel=true)
 end
 
 function ligero_commit(poly::Vector{T}, m::Int, n::Int, rs::BinaryReedSolomon.ReedSolomonEncoding{T}) where T <: BinaryElem
-    poly_mat = poly2mat(poly, m, n, 4)
+    poly_mat = poly2mat(poly, m, n, 2)
     encode_cols!(poly_mat, rs)
 
     leaves = eachrow(poly_mat)
@@ -73,9 +73,15 @@ function verify_ligero(queries, opened_rows, yr::Vector{T}, challenges::Vector{U
     sks_x = Vector{T}(undef, length(sks_vks))  
     basis = zeros(U, 2^n)
 
+    println("length of yr: ", length(yr))
+
     for i in eachindex(opened_rows)
         row = opened_rows[i]
         query = queries[i]
+
+        if query >= length(yr)
+            print("okay it's above sometimes")
+        end
 
         dot = row' * gr
 
