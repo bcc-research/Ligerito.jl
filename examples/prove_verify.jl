@@ -8,8 +8,8 @@ using Ligerito
 # hardcoded_config_30
 # Note that this _must_ match the verifier configuration and the size of the
 # vector `poly` containing the polynomial coefficients.
-config = Ligerito.hardcoded_config_23(BinaryElem128, BinaryElem128)
-poly = rand(BinaryElem128, 2^23)
+config = Ligerito.hardcoded_config_25(BinaryElem128, BinaryElem128)
+poly = rand(BinaryElem128, 2^25)
 
 @info "Running with $(Threads.nthreads()) threads"
 @time proof = prover(config, poly)

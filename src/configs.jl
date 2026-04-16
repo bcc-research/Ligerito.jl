@@ -113,6 +113,33 @@ function hardcoded_config_24_verifier()
     return VerifierConfig(recursive_steps, initial_dim, log_rs_dims, initial_k, ks)
 end
 
+function hardcoded_config_25(::Type{T}, ::Type{U}) where {T, U <: BinaryElem}
+    recursive_steps = 4 
+    inv_rate = 2
+
+    dims = Vector{Tuple{Int, Int}}(undef, recursive_steps)
+    initial_dims = (2^22, 2^3)
+    dims[1] = (2^19, 2^3)
+    dims[2] = (2^16, 2^3)
+    dims[3] = (2^13, 2^3)
+    dims[4] = (2^10, 2^3)
+ 
+    ks = Vector{Int}(undef, recursive_steps)
+    initial_k = 3
+    ks[1] = 3 
+    ks[2] = 3 
+    ks[3] = 3 
+    ks[4] = 3
+
+    initial_reed_solomon = reed_solomon(T, initial_dims[1], initial_dims[1] * inv_rate)
+    reed_solomon_codes = Vector{BinaryReedSolomon.ReedSolomonEncoding{U}}(undef, recursive_steps)
+    for i in 1:4
+        reed_solomon_codes[i] = reed_solomon(U, dims[i][1], dims[i][1] * inv_rate)
+    end
+
+    return ProverConfig(recursive_steps, initial_dims, dims, initial_k, ks, initial_reed_solomon, reed_solomon_codes)
+end
+
 function hardcoded_config_28(::Type{T}, ::Type{U}) where {T, U <: BinaryElem}
     recursive_steps = 4 
     inv_rate = 2
